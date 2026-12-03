@@ -103,4 +103,14 @@ if ! push all "both" && [ "$(remote_head darkplaces)" = "$dp" ] && grep -q '^dat
     pass "all: one moved component stops both"
 else fail "all with a moved component: $(cat "$T/out")"; fi
 
+# 7. a dry run with nothing to export leaves the pin alone, even when main moved
+# in its own .github/ (a real run then pins that head)
+echo 'int b5;' > "$GOD/engine/darkplaces/b.c"
+other_push darkplaces .github/CHANGES.md 'notes'
+pin_before="$(pinned darkplaces)"
+if COMPONENT_PUSH_DRY=1 push darkplaces "dry" && [ "$(pinned darkplaces)" = "$pin_before" ] \
+    && push darkplaces "real" && [ "$(pinned darkplaces)" = "$(remote_head darkplaces)" ]; then
+    pass "a dry run with nothing to export leaves the pin alone"
+else fail "dry run moved the pin: $(cat "$T/out")"; fi
+
 [ "$fails" = 0 ] && echo "component push: all checks passed" || { echo "component push: $fails failed" >&2; exit 1; }

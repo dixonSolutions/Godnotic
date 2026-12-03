@@ -94,6 +94,10 @@ push_one() {
     git -C "$dir" add -A
     if git -C "$dir" diff --cached --quiet; then
         echo "$name: already at $(git -C "$dir" rev-parse HEAD)"
+        if [ "${COMPONENT_PUSH_DRY:-0}" = 1 ]; then
+            echo "$name: dry run, pin left alone"
+            return 0
+        fi
     else
         git -C "$dir" -c user.name="$(git -C "$ROOT" config user.name)" \
             -c user.email="$(git -C "$ROOT" config user.email)" \
